@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Inherit repair order form view to add domain on repair parts -->
+        <record id="view_repair_order_form_inherit_bom_limit" model="ir.ui.view">
+            <field name="name">repair.order.form.bom.limit</field>
+            <field name="model">repair.order</field>
+            <field name="inherit_id" ref="repair.view_repair_order_form"/>
+            <field name="arch" type="xml">
+
+                <!-- Add invisible field to store allowed products -->
+                <xpath expr="//field[@name='product_id']" position="after">
+                    <field name="allowed_product_ids" invisible="1"/>
+                </xpath>
+
+                <!-- Add domain to move_ids (repair parts) product field -->
+                <xpath expr="//field[@name='move_ids']//field[@name='product_id']" position="attributes">
+                    <attribute name="domain">[('id', 'in', parent.allowed_product_ids)]</attribute>
+                </xpath>
+
+                <!-- Add a help message when no BoM is available -->
+                <xpath expr="//page[@name='parts']" position="inside">
+                    <div class="alert alert-info" role="alert"
+                         invisible="not product_id or allowed_product_ids">
+                        <strong>No Bill of Materials Found</strong>
+                        <p>The selected product has no Bill of Materials defined.
+                           You cannot add repair parts until a BoM is created for this product.</p>
+                    </div>
+                </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>
